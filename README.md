@@ -31,9 +31,9 @@ Open <http://127.0.0.1:8000> and sign in as `admin@example.com` or `user5@exampl
 
 ## Security review, December 2026
 
-Four years later I read this code again, now with a security background. Everything looked right in the browser. It was not:
+Four years later the code was read again, this time for security. Everything looked right in the browser. It was not:
 
-| What I found | Fix |
+| Finding | Fix |
 |---|---|
 | **Any signed-in user could change other people's posts.** The delete, "found" and edit addresses contain the post's number, and nothing checked whose post it was | Every change now also asks for the owner |
 | **The admin pages had no lock.** The menu item was hidden from normal users, but anyone who typed the address got in, even without an account | A check on the server for every admin page |
@@ -47,4 +47,4 @@ Still open: posts are changed through plain links, so a prepared link on another
 
 ## Team
 
-Azwad Bhuiyan, Islam Bin Mursalin, Yeard Morshed, Umme Hani Juhi and Farhan. The review and fixes of December 2026 are by Azwad.
+Azwad Bhuiyan, Islam Bin Mursalin, Yeard Morshed, Umme Hani Juhi and Farhan built it in 2022. The review and the fixes of December 2026 came later and are not part of their work.
