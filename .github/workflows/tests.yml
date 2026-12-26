@@ -1,0 +1,25 @@
+name: Access tests
+
+on:
+  push:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  tests:
+    name: Who may change what
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Laravel 9.14 needs PHP 8.0 or 8.1. The packages are already in the repo.
+      - name: Run the tests
+        run: |
+          docker run --rm -v "$PWD":/app -w /app php:8.1-cli sh -c '
+            cp .env.example .env &&
+            php artisan key:generate &&
+            vendor/bin/phpunit --testdox tests/Feature/AccessControlTest.php'
