@@ -24,7 +24,7 @@ class globalController extends Controller
     {
         $this->validate($req, [
             'name' => 'required|max:255',
-            'email' => 'required|max:255',
+            'email' => 'required|email|max:255|unique:user,email',
             'password' => 'required|min:3|confirmed',
             'phone' => 'required|max:11|regex:/(01)[0-9]{9}/'
         ]);
@@ -52,8 +52,8 @@ class globalController extends Controller
     {
         $user = DB::table('user')->where('email', $req->email)->get()->first();
 
-        $matched_password = Hash::check($req->password, $user->password);
-        if ($user && $matched_password) {
+        if ($user && Hash::check($req->password, $user->password)) {
+            $req->session()->regenerate();
             session(['user' => $user->name]);
             session(['email' => $user->email]);
             return redirect()->route('homePage');

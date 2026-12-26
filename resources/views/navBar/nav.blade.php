@@ -82,7 +82,7 @@
             @endif
 
 
-            @if (session()->has('user') && session('email') == 'azwad@abc.com') 
+            @if (session()->has('user') && session('email') === config('app.admin_email')) 
                 &nbsp;&nbsp;
                 &nbsp;&nbsp;
                 <div class="dropdown">

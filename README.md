@@ -1,64 +1,50 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+# Lost and Found
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+[![Access tests](https://github.com/AzwadBhuiyan/Lost-And-Found/actions/workflows/tests.yml/badge.svg)](https://github.com/AzwadBhuiyan/Lost-And-Found/actions/workflows/tests.yml)
 
-## About Laravel
+A website that brings lost things back to their owners. People post what they lost or found, search by place and category, and contact each other. A university group project at Independent University, Bangladesh, from August 2022.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## What it does
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Post** a lost or found item with photos, place, category and contact details. The email address is shown only if you allow it.
+- **Search** by place, category and words in the title. The closest matches are listed, with urgent posts beside them.
+- **Your dashboard** lists your posts, where you can edit them, delete them or mark them as found.
+- **Admin dashboard** to archive posts, mark them as urgent, read messages and see a usage chart.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Built with Laravel 9, MySQL and Bootstrap 5.
 
-## Learning Laravel
+## Run it
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+You need PHP 8.0 or 8.1 and MySQL. The PHP packages are included.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+git clone https://github.com/AzwadBhuiyan/Lost-And-Found.git
+cd Lost-And-Found
+cp .env.example .env              # then fill in your database details
+php artisan key:generate
+mysql -u root -p -e "CREATE DATABASE lostandfound"
+mysql -u root -p lostandfound < lostandfound.sql
+php artisan serve
+```
 
-## Laravel Sponsors
+Open <http://127.0.0.1:8000> and sign in as `admin@example.com` or `user5@example.com`. The password of the sample accounts is `lost-and-found`. All people, phone numbers and addresses in the sample data are made up.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+## Security review, December 2026
 
-### Premium Partners
+Four years later I read this code again, now with a security background. Everything looked right in the browser. It was not:
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+| What I found | Fix |
+|---|---|
+| **Any signed-in user could change other people's posts.** The delete, "found" and edit addresses contain the post's number, and nothing checked whose post it was | Every change now also asks for the owner |
+| **The admin pages had no lock.** The menu item was hidden from normal users, but anyone who typed the address got in, even without an account | A check on the server for every admin page |
+| **An address could be registered twice.** Whoever registered with the address of somebody else, the admin included, was treated as that person | Each address can be used once |
+| **The admin's email address was written into a page template** | It is a setting now (`ADMIN_EMAIL`). Without it, nobody is admin |
+| **The settings file with the app key was in the repo** | Removed. Create your own from `.env.example` |
 
-## Contributing
+The first three are broken access control, number one in the [OWASP Top 10](https://owasp.org/Top10/). [12 tests](tests/Feature/AccessControlTest.php) now play the part of a curious user. Ten of them fail on the old code.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Still open: posts are changed through plain links, so a prepared link on another website could trigger one ([CSRF](https://owasp.org/www-community/attacks/csrf)). They should be forms.
 
-## Code of Conduct
+## Team
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Azwad Bhuiyan, Islam Bin Mursalin, Yeard Morshed, Umme Hani Juhi and Farhan. The review and fixes of December 2026 are by Azwad.

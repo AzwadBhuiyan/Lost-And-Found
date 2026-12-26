@@ -107,7 +107,7 @@ class userController extends Controller
 
     public function found($id)
     {
-        DB::table('posts')->where('id',  $id)->update(['status' => 'found']);
+        DB::table('posts')->where('id',  $id)->where('email', session('email'))->update(['status' => 'found']);
 
         return redirect()->back();
     }
@@ -115,7 +115,7 @@ class userController extends Controller
 
     public function delete($id)
     {
-        DB::table('posts')->where('id',  $id)->delete();
+        DB::table('posts')->where('id',  $id)->where('email', session('email'))->delete();
       
 
         return redirect()->back();
@@ -130,7 +130,8 @@ class userController extends Controller
     public function editPost(Request $req)
     {
         $post = DB::table('posts')->where('id',  $req->id)->where('email', session('email'))->get()->first();
-        DB::table('posts')->where('id', $req->id)
+        abort_unless($post, 403);
+        DB::table('posts')->where('id', $post->id)
             ->update([
                 'title' => $req->name,
                 'date' => $req->date,

@@ -9,7 +9,11 @@ use RealRashid\SweetAlert\Facades\Alert;
 
 class adminController extends Controller
 {
-    //
+    public function __construct()
+    {
+        $this->middleware('adminAuth');
+    }
+
     public function posts_dashboard()
     {
         $results = DB::table('posts')->get();
